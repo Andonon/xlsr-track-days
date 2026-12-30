@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PNW Track Days | XLSR</title>
+<meta name="description" content="Motorcycle track days and club races in Washington and Oregon.">
+<!-- Events live in events.csv. You should not need to edit this file to add a date. -->
+<style>
+  /* Organizer colors: add a line here to give a new organizer its own color. */
+  [data-org="2-Fast"]    { --org: #c2280f; }
+  [data-org="MotoCorsa"] { --org: #1259b8; }
+  [data-org="WMRRA"]     { --org: #14703f; }
+
+  :root { --ink: #191b1d; --muted: #5a6065; --line: #d9dcde; --paper: #fff; --band: #f1f2f3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 24px 20px 48px; }
+  h1, h2, .date { font-family: "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif; }
+  h1 { font-size: 34px; line-height: 1.1; margin: 0 0 16px; }
+  .framed h1 { display: none; }
+  #summary { color: var(--muted); }
+  #filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  label { font-size: 14px; color: var(--muted); }
+  select { display: block; width: 100%; margin-top: 4px; padding: 10px 8px; font: inherit; font-size: 16px;
+           color: var(--ink); background: var(--paper); border: 1px solid #8b9196; border-radius: 4px; }
+  .options { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; margin: 12px 0 8px; min-height: 32px; }
+  .options label { color: var(--ink); font-size: 15px; }
+  .options input { width: 18px; height: 18px; vertical-align: -3px; margin: 0 6px 0 0; }
+  button { font: inherit; font-size: 15px; background: none; border: 0; padding: 4px 0; color: var(--ink);
+           text-decoration: underline; cursor: pointer; }
+  #open { margin-left: auto; font-size: 15px; }
+  h2 { font-size: 20px; margin: 0; padding: 7px 12px; background: var(--ink); color: #fff; }
+  ul { list-style: none; margin: 0 0 26px; padding: 0; }
+  li { display: grid; grid-template-columns: 130px 1fr 190px 120px; gap: 4px 18px; align-items: center;
+       padding: 13px 12px; border-bottom: 1px solid var(--line); --org: #5a6065; }
+  li.past { background: var(--band); }
+  .date { white-space: nowrap; font-size: 23px; font-weight: 700; line-height: 1.1; }
+  .days, .loc, .price { display: block; font-size: 14px; color: var(--muted); }
+  .track { font-weight: 600; }
+  .org { font-weight: 600; }
+  .org::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; background: var(--org); }
+  li.race .org::before { border-radius: 50%; }
+  .go { justify-self: end; color: var(--ink); padding: 8px 0; }
+  a { color: inherit; text-underline-offset: 3px; }
+  a:hover, button:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 3px solid #1259b8; outline-offset: 2px; }
+  .notice { padding: 12px; background: #fff3cd; border: 1px solid #d8b84a; }
+  .empty { padding: 28px 12px; }
+  footer { margin-top: 26px; font-size: 14px; color: var(--muted); }
+  @media (max-width: 700px) {
+    main { padding: 16px 14px 40px; }
+    #filters { grid-template-columns: 1fr 1fr; }
+    li { grid-template-columns: 100px 1fr; column-gap: 12px; padding: 13px 8px; align-items: start; }
+    .who, .go { grid-column: 2; justify-self: start; }
+    .date { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>PNW Track Days</h1>
+  <div id="filters">
+    <label>Track <select id="track"><option value="">All tracks</option></select></label>
+    <label>Organizer <select id="organizer"><option value="">All organizers</option></select></label>
+    <label>Month <select id="month"><option value="">All months</option></select></label>
+    <label>Type <select id="type"><option value="">All types</option></select></label>
+  </div>
+  <div class="options">
+    <span id="summary" aria-live="polite">Loading events…</span>
+    <label id="pastwrap" hidden><input type="checkbox" id="past">Show past events</label>
+    <button id="clear" type="button" hidden>Clear filters</button>
+    <a id="open" href="./" target="_blank" rel="noopener" hidden>Open full page</a>
+  </div>
+  <div id="notice"></div>
+  <div id="list"></div>
+  <footer>Dates can change. Confirm with the organizer before you book or travel.</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const KEYS = ["track", "organizer", "month", "type"];
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+let events = [];
+
+if (window.self !== window.top) { document.body.classList.add("framed"); $("open").hidden = false; }
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text) n.textContent = text;
+  return n;
+}
+
+// Reads CSV, including "quoted, values". Returns [{cells, line}].
+function parseCSV(text) {
+  const rows = []; let row = [], cell = "", quoted = false, line = 1, start = 1;
+  const endRow = () => { row.push(cell); if (row.some(c => c.trim())) rows.push({ cells: row, line: start }); row = []; cell = ""; };
+  text = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === "\n") line++;
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n") { endRow(); start = line; }
+    else cell += c;
+  }
+  endRow();
+  return rows;
+}
+
+// Accepts 2027-05-14, or 5/14/2027 in case Excel rewrites the dates.
+function toDate(s) {
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/), y, mo, d;
+  if (m) [, y, mo, d] = m.map(Number);
+  else if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) [, mo, d, y] = m.map(Number);
+  else return null;
+  const dt = new Date(y, mo - 1, d);
+  return dt.getMonth() === mo - 1 && dt.getDate() === d ? dt : null;
+}
+
+function load(text) {
+  const rows = parseCSV(text), bad = [];
+  if (!rows.length) throw new Error("empty");
+  const head = rows.shift().cells.map(h => h.trim().toLowerCase());
+  for (const { cells, line } of rows) {
+    const e = {};
+    head.forEach((h, i) => e[h] = (cells[i] || "").trim());
+    const tba = (e.start || "").match(/^(\d{4})-(\d{1,2})$/);
+    if (tba && +tba[2] >= 1 && +tba[2] <= 12) {
+      e.tba = true;
+      e.from = new Date(+tba[1], +tba[2] - 1, 1);
+      e.to = new Date(+tba[1], +tba[2], 0);
+    } else {
+      e.from = toDate(e.start || "");
+      e.to = e.end ? toDate(e.end) : e.from;
+    }
+    if (!e.from || !e.to || e.to < e.from || !e.track || cells.length > head.length) { bad.push(line); continue; }
+    e.month = e.from.getFullYear() + "-" + String(e.from.getMonth() + 1).padStart(2, "0");
+    events.push(e);
+  }
+  // Dates to be announced go last within their month.
+  events.sort((a, b) => a.month.localeCompare(b.month) || !!a.tba - !!b.tba || a.from - b.from || a.to - b.to);
+  if (bad.length) $("notice").append(el("p", "notice",
+    `Not shown: line ${bad.join(", ")} of events.csv. Check the date, the track name and any commas.`));
+}
+
+const monthName = m => MONTHS[+m.slice(5) - 1] + " " + m.slice(0, 4);
+const isPast = e => { const t = new Date(); t.setHours(0, 0, 0, 0); return e.to < t; };
+
+function fillFilters() {
+  for (const k of KEYS) {
+    const keep = $(k).value;
+    const pool = k === "month" && !$("past").checked ? events.filter(e => !isPast(e)) : events;
+    while ($(k).options.length > 1) $(k).remove(1);
+    for (const v of [...new Set(pool.map(e => e[k]).filter(Boolean))].sort())
+      $(k).add(new Option(k === "month" ? monthName(v) : v, v));
+    $(k).value = keep;
+    if ($(k).selectedIndex < 0) $(k).value = "";
+  }
+}
+
+function dateText(e) {
+  if (e.tba) return ["TBA", ""];
+  const short = d => MONTHS[d.getMonth()].slice(0, 3) + " " + d.getDate();
+  if (+e.from === +e.to) return [short(e.from), DAYS[e.from.getDay()]];
+  const end = e.from.getMonth() === e.to.getMonth() ? e.to.getDate() : short(e.to);
+  return [short(e.from) + "–" + end, DAYS[e.from.getDay()] + "–" + DAYS[e.to.getDay()]];
+}
+
+function item(e) {
+  const li = el("li", (isPast(e) ? "past " : "") + (/race/i.test(e.type) ? "race" : ""));
+  li.dataset.org = e.organizer;
+  const [d, w] = dateText(e);
+  const when = el("div"); when.append(el("span", "date", d), el("span", "days", w));
+  const where = el("div"); where.append(el("span", "track", e.track), el("span", "loc", [e.location, e.notes].filter(Boolean).join(" · ")));
+  const who = el("div", "who"); who.append(el("span", "org", e.organizer), el("span", "price", [e.type, e.price].filter(Boolean).join(" · ")));
+  li.append(when, where, who);
+  if (/^https?:\/\//i.test(e.link || "")) {
+    const a = el("a", "go", "Details");
+    a.href = e.link; a.target = "_blank"; a.rel = "noopener";
+    a.setAttribute("aria-label", `Details: ${e.organizer}, ${e.track}, ${d}`);
+    li.append(a);
+  }
+  return li;
+}
+
+function render() {
+  const shown = events.filter(e => ($("past").checked || !isPast(e)) && KEYS.every(k => !$(k).value || e[k] === $(k).value));
+  const list = $("list"); list.replaceChildren();
+  let month, ul;
+  for (const e of shown) {
+    if (e.month !== month) { month = e.month; ul = el("ul"); list.append(el("h2", "", monthName(month)), ul); }
+    ul.append(item(e));
+  }
+  const filtered = KEYS.some(k => $(k).value);
+  $("clear").hidden = !filtered;
+  if (!shown.length) list.append(el("p", "empty", filtered ? "No events match these filters." : "No upcoming events are listed yet."));
+  $("summary").textContent = shown.length + ($("past").checked ? "" : " upcoming") + (shown.length === 1 ? " event" : " events");
+}
+
+KEYS.forEach(k => $(k).addEventListener("change", render));
+$("past").addEventListener("change", () => { fillFilters(); render(); });
+$("clear").addEventListener("click", () => { KEYS.forEach(k => $(k).value = ""); render(); $("track").focus(); });
+
+fetch("events.csv", { cache: "no-cache" })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(t => { load(t); $("pastwrap").hidden = !events.some(isPast); fillFilters(); render(); })
+  .catch(() => {
+    $("summary").textContent = "";
+    $("notice").append(el("p", "notice", location.protocol === "file:"
+      ? "This page needs to be on GitHub Pages to load its events. Opening the file directly from your computer won't work."
+      : "The event list couldn't be loaded. Please try again shortly."));
+  });
+</script>
+</body>
+</html>
