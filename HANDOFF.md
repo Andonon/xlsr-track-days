@@ -1,0 +1,141 @@
+# XLSR Track Days: knowledge transfer
+
+Handoff notes for Claude Code in VS Code. Current as of December 30, 2026.
+
+**Keep this file out of the repo.** The repo is public. Save this file in `C:\TempDev\XLSR`, one level above `xlsr-track-days`.
+
+## What this is
+
+Troy runs [XLSR.org](https://www.xlsr.org) (Xtreme Lean Sport Riders, a Pacific Northwest motorcycle group) on Google Sites. The Track Days page used an embedded Google Sheet that was too small, hard to navigate and couldn't be resized. This project replaces it with a custom page on GitHub Pages, embedded in the same Google Sites page.
+
+| Item | Where |
+|---|---|
+| Live page | https://andonon.github.io/xlsr-track-days/ |
+| Repo (public) | https://github.com/Andonon/xlsr-track-days |
+| Google Sites page | https://www.xlsr.org/track-days-pnw |
+| Local folder | `C:\TempDev\XLSR\xlsr-track-days` |
+
+## Status
+
+**Done**
+- The first version is live: the calendar with 34 events.
+- GitHub Pages publishes from `main`, folder `/(root)`.
+
+**Built, but not pushed yet**
+- 30 more events, for 64 in total: OPRT, Track Time, California Superbike School, ChampSchool, MotoAmerica and the OMRRA New Racer School.
+- A **Training and companies** tab, driven by the new `resources.csv` (19 entries). It replaces the green and blue sections of the Google Sheet.
+- An updated `README.md`.
+
+**Next steps**
+1. Copy the new `index.html`, `events.csv`, `resources.csv` and `README.md` into the local folder, then commit and push (commands below).
+2. Check that the live page shows 64 events and both tabs.
+3. Troy embeds it in Google Sites (steps below).
+4. Troy removes the old sheet and its color legend.
+5. Optional: add Jeffrey as a collaborator so he can edit the CSV files on github.com.
+6. Optional: remove `preview.png` from the repo. Nothing uses it.
+
+## Decisions to keep
+
+- **No Google Sheets**, not even as a hidden data source.
+- **The Google Sites page stays.** Its header, menu, banner, text sections, maps and footer don't change. Only the sheet is replaced.
+- **Updates are manual.** People edit the CSV files, not the HTML. Jeffrey may edit too, so keep the format simple.
+- **Personal GitHub account (Andonon), not work.**
+
+## How it works
+
+Plain HTML, CSS and JavaScript in one file. No framework, build step or dependencies.
+
+| File | Role |
+|---|---|
+| `index.html` | Layout, styles and all the code |
+| `events.csv` | Calendar tab. Columns: `start,end,track,location,organizer,type,price,link,notes` |
+| `resources.csv` | Training and companies tab. Columns: `section,name,description,price,link` |
+| `README.md` | Instructions for whoever edits the CSV files |
+
+Behavior to preserve:
+- Dates are `YYYY-MM-DD`. `M/D/YYYY` also works, because Excel can rewrite dates. `YYYY-MM` shows as "TBA" at the end of that month.
+- Past events are hidden. A **Show past events** checkbox appears once there are any.
+- A bad line is skipped, and the page names the file and line number.
+- Values from the CSV files are inserted as text, never as HTML. Only `http` and `https` links become links.
+- Inside an iframe, the page hides its own title and shows an **Open full page** link.
+- Links open in a new tab, so visitors keep XLSR.org open.
+- Organizer colors are the `[data-org="..."]` lines at the top of the CSS. Names must match `events.csv` exactly.
+
+## Preview it locally
+
+Opening `index.html` directly shows no events, because browsers block loading the CSV files that way. Run a local server from the repo folder instead:
+
+```
+python -m http.server 8000
+```
+
+Then open http://localhost:8000. If Python isn't installed, use the VS Code Live Server extension.
+
+Before pushing, check:
+- Both tabs load and there are no "Not shown" messages.
+- The filters and **Clear filters** work.
+- It reads well at phone width (about 390 px).
+
+## Publish
+
+Use Git Bash:
+
+```
+cd /c/TempDev/XLSR/xlsr-track-days
+git pull
+git add index.html events.csv resources.csv README.md
+git commit -m "Add training and company links and more 2027 dates"
+git push
+```
+
+Publishing normally takes a minute or two. Progress is at https://github.com/Andonon/xlsr-track-days/actions.
+
+The first publish sat in GitHub's queue for a long time while GitHub had an open Actions incident. If a run is stuck, check https://www.githubstatus.com first. Don't push repeatedly, because a new push cancels the run before it.
+
+## Embed it in Google Sites
+
+Troy does this by hand:
+
+1. Edit the Track Days page and click just above the sheet.
+2. Go to **Insert > Embed > By URL**, paste the live address and insert it.
+3. Drag it to full width and about one screen tall.
+4. Check the phone and computer previews, then publish.
+5. Remove the sheet and the color legend. Consider keeping the line about XLSR Meetup rides usually going to the races on race weekends.
+
+## Accounts on this computer
+
+This is a work computer, so work and personal accounts are kept apart.
+
+**Git:** this repo has its own `user.name` (Andonon) and a GitHub no-reply `user.email`. Don't change the global Git settings. The remote is `https://Andonon@github.com/Andonon/xlsr-track-days.git`, which tells Git which account to use.
+
+**Claude Code:**
+- `C:\TempDev\XLSR\.vscode\settings.json` sets `CLAUDE_CONFIG_DIR` to `C:/Users/CenterTr01/.claude-personal`.
+- Open the `XLSR` folder in VS Code, not `xlsr-track-days`, or the setting isn't read.
+- In the integrated terminal, `claude` uses the personal account.
+- The Claude Code panel ignored this setting and still showed the work account when last checked. Use the terminal for this project unless the panel's **Status** shows the personal account.
+- Don't use **Switch account** or **Sign out** in the panel while it shows the work account. That changes the work login everywhere.
+
+## Data notes
+
+Dates were read from the organizers' own sites on December 30, 2026, except MotoAmerica, which came from its published press release.
+
+**Check these:**
+- **2-Fast $369, ChampSchool $2,995 and MotoVixens $325** came from the old sheet. No 2027 price was found to confirm them.
+- **2-Fast, June at Pacific Raceways:** date still to be announced.
+- **MotoVixens and the WMRRA New Racer School:** 2027 dates not posted.
+- **OPRT, August 9:** the registration link says `9-9-27`, but the page it opens is titled 8/9/27. That's OPRT's own typo, so leave the link as it is.
+- **Track Time:** $339 per day was confirmed for May 30-31 only. The other dates have no price yet.
+
+**Changed from the old sheet, using the providers' current pages:**
+
+| Entry | Old | New |
+|---|---|---|
+| GoWMST Beginner | $369 | $389 |
+| GoWMST Intermediate | $269 | $289 |
+| GoWMST Street Skills, now "Advanced Motorcycle Course" | $269 | $389 |
+| Yamaha Champions online course | $100 | From $79.95 |
+| Track Time multi-day pass | 5 days, $1,395 | 6 days, $1,734 |
+| OPRT track day | $309 | $269–$348 |
+| California Superbike School | $645–$3,095 | $695–$3,235 |
+
+MotoCorsa was added to the company list because it's in the calendar but wasn't in the sheet.
