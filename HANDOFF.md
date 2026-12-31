@@ -23,11 +23,13 @@ Troy runs [XLSR.org](https://www.xlsr.org) (Xtreme Lean Sport Riders, a Pacific 
 - The calendar with 64 events, and the **Training and companies** tab with 19 entries from `resources.csv`. Pushed in `31f6a0a`.
 - GitHub Pages publishes from `main`, folder `/(root)`.
 
+- The **Open full page** link is commented out at Troy's request and saved for later. Pushed in `78cf963`, and the page works inside an iframe.
+
 **Changed locally, but not committed or pushed yet**
-- `index.html`: the **Open full page** link is commented out at Troy's request and saved for later. Not yet tested in a browser.
+- `index.html`: race highlighting and a **Races only** button. Tested at desktop and phone widths, and in an iframe. Troy is previewing it.
 
 **Next steps**
-1. Check the page inside an iframe, then commit and push `index.html`.
+1. Once Troy approves the race highlighting, commit and push `index.html`.
 2. Move `HANDOFF.md` out of the repo (see the open issue above).
 3. Troy embeds the page in Google Sites (steps below), if that isn't done yet.
 4. Troy removes the old sheet and its color legend.
@@ -58,6 +60,8 @@ Behavior to preserve:
 - A bad line is skipped, and the page names the file and line number.
 - Values from the CSV files are inserted as text, never as HTML. Only `http` and `https` links become links.
 - Inside an iframe, the page hides its own title. It used to show an **Open full page** link too. To restore it, uncomment both the `<a id="open">` element and the `$("open").hidden = false` line in the script. Uncommenting only the script line causes an error that stops the events from loading.
+- Every event whose type contains "Race" gets a yellow row, a checkered strip and a **RACE** badge. The badge says **RACE · SPECTATE** if the notes contain "spectator". Past races lose the yellow.
+- **Races only** switches the Type filter to `Race` and back.
 - Links open in a new tab, so visitors keep XLSR.org open.
 - Organizer colors are the `[data-org="..."]` lines at the top of the CSS. Names must match `events.csv` exactly.
 
