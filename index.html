@@ -54,6 +54,17 @@
   .org { font-weight: 600; }
   .org::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; background: var(--org); }
   li.race .org::before { border-radius: 50%; }
+  /* Race highlighting: applies to every event whose type contains "Race". */
+  #list h2, #list li { padding-left: 20px; }
+  li.race { position: relative; }
+  li.race:not(.past) { background: #fff3bf; }
+  li.race::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px;
+                    background: repeating-conic-gradient(var(--ink) 0 25%, #fff 0 50%) 0 0 / 10px 10px; }
+  li.race .track { margin-right: 8px; }
+  .badge { display: inline-block; padding: 1px 7px; background: var(--ink); color: #fff;
+           font-size: 12px; font-weight: 700; letter-spacing: .05em; white-space: nowrap; vertical-align: 1px; }
+  #races { padding: 5px 12px; border: 1px solid var(--ink); border-radius: 4px; text-decoration: none; font-weight: 600; }
+  #races[aria-pressed="true"] { background: var(--ink); color: #fff; }
   .go { justify-self: end; color: var(--ink); padding: 8px 0; }
   a { color: inherit; text-underline-offset: 3px; }
   a:hover, button:hover { text-decoration-thickness: 2px; }
@@ -88,6 +99,7 @@
   <div class="options">
     <span id="summary" aria-live="polite">Loading events…</span>
     <label id="pastwrap" hidden><input type="checkbox" id="past">Show past events</label>
+    <button id="races" type="button" aria-pressed="false" hidden>Races only</button>
     <button id="clear" type="button" hidden>Clear filters</button>
     <!-- Saved for later. To restore, also uncomment the $("open") line in the script below.
     <a id="open" href="./" target="_blank" rel="noopener" hidden>Open full page</a>
@@ -245,6 +257,7 @@ function item(e) {
   const [d, w] = dateText(e);
   const when = el("div"); when.append(el("span", "date", d), el("span", "days", w));
   const where = el("div"); where.append(el("span", "track", e.track), el("span", "loc", [e.location, e.notes].filter(Boolean).join(" · ")));
+  if (/race/i.test(e.type)) where.firstChild.after(el("span", "badge", /spectator/i.test(e.notes) ? "RACE · SPECTATE" : "RACE"));
   const who = el("div", "who"); who.append(el("span", "org", e.organizer), el("span", "price", [e.type, e.price].filter(Boolean).join(" · ")));
   li.append(when, where, who);
   if (isWeb(e.link)) {
@@ -265,12 +278,15 @@ function render() {
   }
   const filtered = KEYS.some(k => $(k).value);
   $("clear").hidden = !filtered;
+  $("races").hidden = ![...$("type").options].some(o => o.value === "Race");
+  $("races").setAttribute("aria-pressed", $("type").value === "Race");
   if (!shown.length) list.append(el("p", "empty", filtered ? "No events match these filters." : "No upcoming events are listed yet."));
   $("summary").textContent = shown.length + ($("past").checked ? "" : " upcoming") + (shown.length === 1 ? " event" : " events");
 }
 
 KEYS.forEach(k => $(k).addEventListener("change", render));
 $("past").addEventListener("change", () => { fillFilters(); render(); });
+$("races").addEventListener("click", () => { $("type").value = $("type").value === "Race" ? "" : "Race"; render(); });
 $("clear").addEventListener("click", () => { KEYS.forEach(k => $(k).value = ""); render(); $("track").focus(); });
 
 $("showcalendar").addEventListener("click", () => show("calendar"));
