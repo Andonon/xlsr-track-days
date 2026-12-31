@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PNW Track Days | XLSR</title>
-<meta name="description" content="Motorcycle track days and club races in Washington and Oregon.">
+<title>Motorcycle Track Days in Washington and Oregon | XLSR</title>
+<meta name="description" content="Calendar of motorcycle track days, schools and races in the Pacific Northwest: The Ridge, Pacific Raceways, Portland International Raceway and Oregon Raceway Park.">
 <!-- Dates live in events.csv. Training and company links live in resources.csv.
      You should not need to edit this file to change either one. -->
 <style>
@@ -26,7 +26,8 @@
   main { max-width: 1000px; margin: 0 auto; padding: 24px 20px 48px; }
   h1, h2, .date { font-family: "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif; }
   h1 { font-size: 34px; line-height: 1.1; margin: 0 0 16px; }
-  .framed h1 { display: none; }
+  .intro { margin: -8px 0 16px; }
+  .framed h1, .framed .intro { display: none; }
   #views { display: flex; gap: 24px; border-bottom: 1px solid var(--line); margin: 0 0 16px; }
   #views button { padding: 8px 0; font-size: 17px; text-decoration: none; border-bottom: 3px solid transparent; color: var(--muted); }
   #views button[aria-pressed="true"] { color: var(--ink); font-weight: 600; border-color: var(--ink); }
@@ -84,7 +85,8 @@
 </head>
 <body>
 <main>
-  <h1>PNW Track Days</h1>
+  <h1>PNW Motorcycle Track Days</h1>
+  <p class="intro">Track days, schools and races in Washington and Oregon, from <a href="https://www.xlsr.org/track-days-pnw">XLSR.org</a>, the Xtreme Lean Sport Riders.</p>
   <div id="views" role="group" aria-label="View">
     <button type="button" id="showcalendar" aria-pressed="true">Calendar</button>
     <button type="button" id="showresources" aria-pressed="false">Training and companies</button>

@@ -2,9 +2,7 @@
 
 Handoff notes for Claude Code in VS Code. Current as of December 30, 2026.
 
-**Keep this file out of the repo.** The repo is public. Save this file in `C:\TempDev\XLSR`, one level above `xlsr-track-days`.
-
-**Open issue:** this file was committed and pushed in `31f6a0a`, so it is currently public. It still needs to be moved up one level and removed from the repo.
+**This file stays in the repo.** Troy decided this on December 30, 2026: it is the main knowledge page for the app. The repo is public, so don't add passwords or other secrets.
 
 ## What this is
 
@@ -22,19 +20,15 @@ Troy runs [XLSR.org](https://www.xlsr.org) (Xtreme Lean Sport Riders, a Pacific 
 **Live**
 - The calendar with 64 events, and the **Training and companies** tab with 19 entries from `resources.csv`. Pushed in `31f6a0a`.
 - GitHub Pages publishes from `main`, folder `/(root)`.
-
 - The **Open full page** link is commented out at Troy's request and saved for later. Pushed in `78cf963`, and the page works inside an iframe.
-
-**Changed locally, but not committed or pushed yet**
-- `index.html`: race highlighting and a **Races only** button. Tested at desktop and phone widths, and in an iframe. Troy is previewing it.
+- Race highlighting and the **Races only** button. Pushed in `723f70e`.
+- The page is embedded in Google Sites and the old sheet is gone (seen in the page source on December 30, 2026).
+- For search: a clearer title and description, plus an intro line that links to XLSR.org.
 
 **Next steps**
-1. Once Troy approves the race highlighting, commit and push `index.html`.
-2. Move `HANDOFF.md` out of the repo (see the open issue above).
-3. Troy embeds the page in Google Sites (steps below), if that isn't done yet.
-4. Troy removes the old sheet and its color legend.
-5. Optional: add Jeffrey as a collaborator so he can edit the CSV files on github.com.
-6. Optional: remove `preview.png` from the repo. Nothing uses it.
+1. Improve search. In Google Sites, add a heading and plain text about the calendar above the embed. Add xlsr.org to Google Search Console. Get links from Meetup, WMRRA, OMRRA and the track day companies. Neither page came up in test searches on December 30, 2026.
+2. Optional: add Jeffrey as a collaborator so he can edit the CSV files on github.com.
+3. Optional: remove `preview.png` from the repo. Nothing uses it.
 
 ## Decisions to keep
 
@@ -54,12 +48,14 @@ Plain HTML, CSS and JavaScript in one file. No framework, build step or dependen
 | `resources.csv` | Training and companies tab. Columns: `section,name,description,price,link` |
 | `README.md` | Instructions for whoever edits the CSV files |
 
+`CLAUDE.md`, in `C:\TempDev\XLSR`, holds the working rules for Claude Code. It is outside the repo on purpose.
+
 Behavior to preserve:
 - Dates are `YYYY-MM-DD`. `M/D/YYYY` also works, because Excel can rewrite dates. `YYYY-MM` shows as "TBA" at the end of that month.
 - Past events are hidden. A **Show past events** checkbox appears once there are any.
 - A bad line is skipped, and the page names the file and line number.
 - Values from the CSV files are inserted as text, never as HTML. Only `http` and `https` links become links.
-- Inside an iframe, the page hides its own title. It used to show an **Open full page** link too. To restore it, uncomment both the `<a id="open">` element and the `$("open").hidden = false` line in the script. Uncommenting only the script line causes an error that stops the events from loading.
+- Inside an iframe, the page hides its own title and intro line. It used to show an **Open full page** link too. To restore it, uncomment both the `<a id="open">` element and the `$("open").hidden = false` line in the script. Uncommenting only the script line causes an error that stops the events from loading.
 - Every event whose type contains "Race" gets a yellow row, a checkered strip and a **RACE** badge. The badge says **RACE · SPECTATE** if the notes contain "spectator". Past races lose the yellow.
 - **Races only** switches the Type filter to `Race` and back.
 - Links open in a new tab, so visitors keep XLSR.org open.
@@ -87,12 +83,12 @@ Use Git Bash:
 ```
 cd /c/TempDev/XLSR/xlsr-track-days
 git pull
-git add index.html events.csv resources.csv README.md
+git add index.html events.csv resources.csv README.md HANDOFF.md
 git commit -m "Describe the change here"
 git push
 ```
 
-Publishing normally takes a minute or two. Progress is at https://github.com/Andonon/xlsr-track-days/actions.
+Pushing to `main` is what deploys the page. Allow about 5 minutes. Progress is at https://github.com/Andonon/xlsr-track-days/actions.
 
 The first publish sat in GitHub's queue for a long time while GitHub had an open Actions incident. If a run is stuck, check https://www.githubstatus.com first. Don't push repeatedly, because a new push cancels the run before it.
 
