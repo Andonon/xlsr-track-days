@@ -4,6 +4,8 @@ Handoff notes for Claude Code in VS Code. Current as of December 30, 2026.
 
 **Keep this file out of the repo.** The repo is public. Save this file in `C:\TempDev\XLSR`, one level above `xlsr-track-days`.
 
+**Open issue:** this file was committed and pushed in `31f6a0a`, so it is currently public. It still needs to be moved up one level and removed from the repo.
+
 ## What this is
 
 Troy runs [XLSR.org](https://www.xlsr.org) (Xtreme Lean Sport Riders, a Pacific Northwest motorcycle group) on Google Sites. The Track Days page used an embedded Google Sheet that was too small, hard to navigate and couldn't be resized. This project replaces it with a custom page on GitHub Pages, embedded in the same Google Sites page.
@@ -17,19 +19,17 @@ Troy runs [XLSR.org](https://www.xlsr.org) (Xtreme Lean Sport Riders, a Pacific 
 
 ## Status
 
-**Done**
-- The first version is live: the calendar with 34 events.
+**Live**
+- The calendar with 64 events, and the **Training and companies** tab with 19 entries from `resources.csv`. Pushed in `31f6a0a`.
 - GitHub Pages publishes from `main`, folder `/(root)`.
 
-**Built, but not pushed yet**
-- 30 more events, for 64 in total: OPRT, Track Time, California Superbike School, ChampSchool, MotoAmerica and the OMRRA New Racer School.
-- A **Training and companies** tab, driven by the new `resources.csv` (19 entries). It replaces the green and blue sections of the Google Sheet.
-- An updated `README.md`.
+**Changed locally, but not committed or pushed yet**
+- `index.html`: the **Open full page** link is commented out at Troy's request and saved for later. Not yet tested in a browser.
 
 **Next steps**
-1. Copy the new `index.html`, `events.csv`, `resources.csv` and `README.md` into the local folder, then commit and push (commands below).
-2. Check that the live page shows 64 events and both tabs.
-3. Troy embeds it in Google Sites (steps below).
+1. Check the page inside an iframe, then commit and push `index.html`.
+2. Move `HANDOFF.md` out of the repo (see the open issue above).
+3. Troy embeds the page in Google Sites (steps below), if that isn't done yet.
 4. Troy removes the old sheet and its color legend.
 5. Optional: add Jeffrey as a collaborator so he can edit the CSV files on github.com.
 6. Optional: remove `preview.png` from the repo. Nothing uses it.
@@ -57,7 +57,7 @@ Behavior to preserve:
 - Past events are hidden. A **Show past events** checkbox appears once there are any.
 - A bad line is skipped, and the page names the file and line number.
 - Values from the CSV files are inserted as text, never as HTML. Only `http` and `https` links become links.
-- Inside an iframe, the page hides its own title and shows an **Open full page** link.
+- Inside an iframe, the page hides its own title. It used to show an **Open full page** link too. To restore it, uncomment both the `<a id="open">` element and the `$("open").hidden = false` line in the script. Uncommenting only the script line causes an error that stops the events from loading.
 - Links open in a new tab, so visitors keep XLSR.org open.
 - Organizer colors are the `[data-org="..."]` lines at the top of the CSS. Names must match `events.csv` exactly.
 
@@ -84,7 +84,7 @@ Use Git Bash:
 cd /c/TempDev/XLSR/xlsr-track-days
 git pull
 git add index.html events.csv resources.csv README.md
-git commit -m "Add training and company links and more 2027 dates"
+git commit -m "Describe the change here"
 git push
 ```
 

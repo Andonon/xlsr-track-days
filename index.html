@@ -89,7 +89,9 @@
     <span id="summary" aria-live="polite">Loading events…</span>
     <label id="pastwrap" hidden><input type="checkbox" id="past">Show past events</label>
     <button id="clear" type="button" hidden>Clear filters</button>
+    <!-- Saved for later. To restore, also uncomment the $("open") line in the script below.
     <a id="open" href="./" target="_blank" rel="noopener" hidden>Open full page</a>
+    -->
   </div>
   <div id="notice"></div>
   <div id="list"></div>
@@ -104,7 +106,10 @@ const MONTHS = ["January","February","March","April","May","June","July","August
 const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 let events = [];
 
-if (window.self !== window.top) { document.body.classList.add("framed"); $("open").hidden = false; }
+if (window.self !== window.top) {
+  document.body.classList.add("framed");
+  // $("open").hidden = false;  // "Open full page" link, commented out in the HTML above
+}
 
 function el(tag, cls, text) {
   const n = document.createElement(tag);
